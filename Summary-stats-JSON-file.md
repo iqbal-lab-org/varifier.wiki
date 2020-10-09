@@ -21,15 +21,25 @@ As for precision, varifier uses three different measures (binary, fractional, an
 
 ## VCF filtering and ignored records
 
-Varifier calculates precision and recall for all records in the input VCF file, and also just for the records that have `PASS` in the `FILTER` column. These results are split into separate sections of the output.
-
-By default, records are ignored if they have a genotype of `0` (or `0/0`) or are heterozygous. They are treated as if they were never in the input file when calculating precision and recall.
+Varifier calculates precision and recall for all records in the input VCF file that pass filtering. This filtering is controlled by the options `--filter_pass` and `--use_ref_calls`. By default all non-ref genotype calls are used. Regardless of the options, calls with no genotype (`GT` not present), and heterozygous calls are never used - they are treated as if they were never in the input file when calculating precision and recall. The number of removed records is reported in the output file. Records can be removed for other reasons that mean they cannot be evaluated, such as the `REF` column not matching the reference genome.
 
 
 
 # Output JSON file
 
-The output JSON contains the dictionaries `Precision` and `Recall`. Each of those contains the results for all records (`ALL`) and just the records that passed filters (`PASS`). If the input VCF did not have filtering implemented, then the `PASS` section will consist of zeros.
+The output JSON contains the dictionaries `Excluded_record_counts`, `Precision`, and `Recall`.
+
+Example `Excluded_record_counts` dictionary, which should be self-explanatory:
+
+```json
+"Excluded_record_counts": {
+    "filter_fail": 42,
+    "heterozygous": 1,
+    "no_genotype": 3,
+    "other": 1,
+    "ref_call": 300
+```
+
 
 Example precision dictionary:
 
